@@ -52,6 +52,16 @@ class VendorLinkTest(unittest.TestCase):
         self.assertEqual(self.rows["copied"]["suggestions"], [])
         self.assertEqual(self.rows["near"]["suggestions"][0]["vendor"], "v06")
 
+    def test_exact_name_of_another_vendor_explains_the_disagreement(self):
+        vendors = [record("first", registration="A1"),
+                   dict(record("second", name="Nova Print"), aliases=["Nova Press"])]
+        row, = self.batch(vendors, [record("input", name="Nova Press", registration="A1")])
+        self.assertEqual(row["decision"], "REVIEW")
+        self.assertEqual(row["reason"], "competing_name")
+        self.assertEqual(row["suggestions"][0]["vendor"], "second")
+        self.assertEqual(row["owners"]["registration"], ["first"])
+        self.assertIsNone(row["vendor"])
+
     def test_name_limit_does_not_hide_owners(self):
         vendors = [record(f"v{i}", tax="SHARED") for i in reversed(range(5))]
         row, = self.batch(vendors, [record("input", tax="SHARED")])

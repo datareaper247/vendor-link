@@ -95,8 +95,9 @@ class Registry:
             SELECT vendor, max(CASE WHEN label = %s THEN 1.0 ELSE similarity(label, %s) END) AS score
             FROM pg_temp.labels
             WHERE country = %s AND (label = %s OR label %% %s)
-            GROUP BY vendor ORDER BY score DESC, vendor COLLATE "C" LIMIT 3
-        """, (name, name, country, name, name)).fetchall()
+            GROUP BY vendor
+            ORDER BY score DESC, bool_or(label = %s) DESC, vendor COLLATE "C" LIMIT 3
+        """, (name, name, country, name, name, name)).fetchall()
 
     def resolve(self, row):
         country, ids = row["country"], row["ids"]
@@ -130,6 +131,8 @@ class Registry:
         if not all(hits.values()):
             return decision("REVIEW", "unverified_identifier")
         if name not in vendor["names"]:
+            if any(name in self.vendors[other]["names"] for other, _ in ranked):
+                return decision("REVIEW", "competing_name")
             return decision("REVIEW", "name_disagreement")
         return decision("MATCH", "identifiers_and_name", key)
 

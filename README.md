@@ -56,7 +56,12 @@ the name search returns fewer candidates.
 
 The rules assume reliable registry identifiers. A copied name **and** identifier
 can still fool them. Shared tax numbers go to investigation even when a registration
-looks unique. There is no cross-border inference, parent-company grouping or model API.
+looks unique. This quarantines affected rows while unrelated suppliers can still
+be linked. If the identifier owner has a different name, `competing_name` means
+another vendor has the exact normalized name or alias. A plain `name_disagreement`
+means there was no such alternative. Both require review.
+
+There is no cross-border inference, parent-company grouping or model API.
 
 ## Inputs
 
@@ -101,7 +106,8 @@ can help. These are regression examples, not estimates of accuracy on real data.
 
 PostgreSQL searches a temporary table of names and aliases with a trigram GIN
 index and an exact lookup index. Each vendor gets its best name score. The top
-three at or above 0.4 are sorted by descending score, then vendor ID in byte order.
+three at or above 0.4 are sorted by descending score, then exact name agreement,
+then vendor ID in byte order.
 The cutoff is a retrieval heuristic. Scores are rounded to four decimals and are
 not probabilities. On this batch the name shortlist contains 15 of 16 true vendors.
 
