@@ -1,0 +1,22 @@
+{
+  "paid": "v01",
+  "alias": "v01",
+  "branch": "v02",
+  "border": "v03",
+  "typo": "v01",
+  "split": "v02",
+  "stale": "v01",
+  "shared": "v05",
+  "twins": "v04",
+  "near": "v06",
+  "unknown": null,
+  "copied": null,
+  "namespace": "v07",
+  "leading": "v01",
+  "unicode": "v08",
+  "collision": null,
+  "renamed": "v06",
+  "missing": "v06",
+  "abroad": null,
+  "both": "v05"
+}
